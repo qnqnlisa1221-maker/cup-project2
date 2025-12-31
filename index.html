@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>杯杯計畫</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; font-family: 'Noto Sans TC', sans-serif; }
+        body { background-color: #FDF5E6; color: #5D4037; }
+        .tab-content { display: none; }
+        .active { display: block; }
+        .sugar-active { background-color: #D2B48C !important; color: white !important; border-color: #D2B48C !important; }
+        .ice-active { background-color: #A3C1AD !important; color: white !important; border-color: #A3C1AD !important; }
+        input { background-color: #FFFDF9 !important; border-radius: 12px; }
+        .card { background-color: #FFFFFF; border-radius: 1.5rem; }
+    </style>
+</head>
+<body class="pb-24">
+
+    <header class="bg-[#DEB887] text-white p-4 pt-12 text-center shadow-sm sticky top-0 z-10">
+        <h1 class="text-xl font-bold tracking-widest">杯杯計畫</h1>
+    </header>
+
+    <main class="p-4">
+        <section id="record-tab" class="tab-content active">
+            <div class="card p-6 shadow-sm space-y-4">
+                <div>
+                    <label class="block text-[#8B7355] text-xs font-bold mb-1">飲用日期</label>
+                    <input type="date" id="drinkDate" class="w-full border border-stone-200 p-3 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-[#8B7355] text-xs font-bold mb-1">飲品資訊</label>
+                    <input type="text" id="drinkName" placeholder="飲品名稱" class="w-full border border-stone-200 p-3 mb-2 outline-none">
+                    <input type="text" id="storeName" placeholder="店家名稱" class="w-full border border-stone-200 p-3 outline-none">
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm">杯數</span>
+                    <div class="flex items-center space-x-4 bg-[#F5F5DC] rounded-full px-2 py-1">
+                        <button onclick="changeCups(-1)" class="w-8 h-8 font-bold text-[#8B7355] text-xl">-</button>
+                        <span id="cupCount" class="text-lg font-bold">1</span>
+                        <button onclick="changeCups(1)" class="w-8 h-8 font-bold text-[#8B7355] text-xl">+</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[#8B7355] text-xs font-bold mb-1">單杯價錢</label>
+                        <input type="number" id="price" placeholder="$" class="w-full border border-stone-200 p-3 outline-none text-center font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[#8B7355] text-xs font-bold mb-1">單杯熱量</label>
+                        <input type="number" id="calories" placeholder="kcal" class="w-full border border-stone-200 p-3 outline-none text-center font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[#8B7355] text-xs font-bold mb-2">糖量選擇</label>
+                    <div class="flex flex-wrap gap-2" id="sugarGroup">
+                        <button onclick="setSugar('無糖')" class="sugar-btn border border-stone-200 px-3 py-1.5 rounded-full text-xs bg-white">無糖</button>
+                        <button onclick="setSugar('1分糖')" class="sugar-btn border border-stone-200 px-3 py-1.5 rounded-full text-xs bg-white">1分糖</button>
+                        <button onclick="setSugar('2分糖')" class="sugar-btn border border-stone-200 px-3 py-1.5 rounded-full text-xs bg-white">2分糖</button>
+                        <button onclick="setSugar('微糖')" class="sugar-btn border border-stone-200 px-3 py-1.5 rounded-full text-xs bg-white">微糖</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[#8B7355] text-xs font-bold mb-2">冰量 / 溫度</label>
+                    <div class="flex flex-wrap gap-2" id="iceGroup">
+                        <button onclick="setIce('少冰')" class="ice-btn border border-stone-200 px-3 py-1.5 rounded-full text-xs bg-white">少冰</button>
+                        <button onclick="setIce('小碎冰')" class="ice-btn border border-stone-200 px-3 py-1.5 rounded-full text-xs bg-white">小碎冰</button>
+                        <button onclick="setIce('完全去冰')" class="ice-btn border border-stone-200 px-3 py-1.5 rounded-full text-xs bg-white">完全去冰</button>
+                        <button onclick="setIce('溫')" class="ice-btn border border-stone-200 px-3 py-1.5 rounded-full text-xs bg-white">溫</button>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="autoCalc()" class="text-[#8B7355] text-xs font-bold underline">✨ 自動估算熱量</button>
+                </div>
+
+                <button onclick="saveRecord()" class="w-full bg-[#8B7355] text-white font-bold py-4 rounded-2xl shadow-lg active:opacity-80 transition-all">儲存本次消費</button>
+            </div>
+        </section>
+
+        <section id="history-tab" class="tab-content">
+            <div class="card p-4 shadow-sm mb-4">
+                <div class="flex justify-between items-center mb-2 px-2">
+                    <h2 class="text-xs font-bold text-[#8B7355]">最近七次熱量趨勢</h2>
+                    <div id="weeklyTotal" class="text-xs font-bold text-[#5D4037]">總計花費: $0</div>
+                </div>
+                <canvas id="caloriesChart" height="180"></canvas>
+            </div>
+            <div id="historyList" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around p-3 pb-8 shadow-md">
+        <button onclick="showTab('record')" class="text-center w-1/2 border-r border-stone-100">
+            <div class="text-xl">✏️</div><div class="text-[10px] font-bold">記錄</div>
+        </button>
+        <button onclick="showTab('history')" class="text-center w-1/2">
+            <div class="text-xl">📊</div><div class="text-[10px] font-bold">統計</div>
+        </button>
+    </nav>
+
+    <script>
+        document.getElementById('drinkDate').valueAsDate = new Date();
+        let currentSugar = "無糖", currentIce = "少冰", cups = 1, chartInstance = null;
+
+        function setSugar(v) { currentSugar = v; updateStyles('sugar-btn', 'sugar-active', v); }
+        function setIce(v) { currentIce = v; updateStyles('ice-btn', 'ice-active', v); }
+        function updateStyles(cls, active, val) {
+            document.querySelectorAll('.' + cls).forEach(b => b.classList.toggle(active, b.innerText === val));
+        }
+
+        function changeCups(v) { cups = Math.max(1, cups + v); document.getElementById('cupCount').innerText = cups; }
+
+        function autoCalc() {
+            const name = document.getElementById('drinkName').value;
+            let cal = name.includes('奶') ? 420 : 5;
+            if(name.includes('珍珠') || name.includes('波霸')) cal += 200;
+            if(currentSugar.includes('微')) cal += 60;
+            document.getElementById('calories').value = cal;
+        }
+
+        function saveRecord() {
+            const name = document.getElementById('drinkName').value;
+            if(!name) return alert('請輸入品項名稱');
+            const record = {
+                id: Date.now(),
+                name,
+                date: document.getElementById('drinkDate').value,
+                store: document.getElementById('storeName').value || '手搖店',
+                sugar: currentSugar, ice: currentIce, cups,
+                cal: parseInt(document.getElementById('calories').value) || 0,
+                price: parseInt(document.getElementById('price').value) || 0
+            };
+            let history = JSON.parse(localStorage.getItem('cupHistory') || '[]');
+            history.unshift(record);
+            history.sort((a, b) => new Date(b.date) - new Date(a.date));
+            localStorage.setItem('cupHistory', JSON.stringify(history));
+            alert('紀錄成功');
+            showTab('history');
+        }
+
+        function deleteRecord(id) {
+            if(confirm("要刪除這筆紀錄嗎？")) {
+                let history = JSON.parse(localStorage.getItem('cupHistory') || '[]');
+                history = history.filter(item => item.id !== id);
+                localStorage.setItem('cupHistory', JSON.stringify(history));
+                renderHistory();
+            }
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+            if(tab === 'history') renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('cupHistory') || '[]');
+            const list = document.getElementById('historyList');
+            
+            // 計算總花費
+            const totalSpend = history.reduce((sum, item) => sum + (item.price * item.cups), 0);
+            document.getElementById('weeklyTotal').innerText = `累積花費: $${totalSpend}`;
+
+            list.innerHTML = history.map(item => `
+                <div onclick="deleteRecord(${item.id})" class="card p-4 shadow-sm flex justify-between border-l-8 border-[#DEB887]">
+                    <div class="flex-1">
+                        <div class="font-bold text-[#5D4037]">${item.name}</div>
+                        <div class="text-[10px] text-stone-400 font-bold">${item.date} · ${item.sugar} · ${item.ice} · ${item.cups}杯</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[#8B7355] font-bold">${item.cal * item.cups} kcal</div>
+                        <div class="text-[10px] text-stone-400 font-bold">$${item.price * item.cups}</div>
+                    </div>
+                </div>
+            `).join('') || '<p class="text-center text-stone-400 mt-10">尚無紀錄</p>';
+
+            const chartData = [...history].reverse().slice(-7);
+            const ctx = document.getElementById('caloriesChart').getContext('2d');
+            if(chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: chartData.map(d => d.date.split('-').slice(1).join('/')),
+                    datasets: [{
+                        data: chartData.map(d => d.cal * d.cups),
+                        borderColor: '#DEB887',
+                        backgroundColor: 'rgba(222, 184, 135, 0.2)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } }
+            });
+        }
+        setSugar('無糖'); setIce('少冰');
+    </script>
+</body>
+</html>

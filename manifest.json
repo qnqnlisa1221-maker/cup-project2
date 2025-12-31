@@ -1,0 +1,16 @@
+{
+  "name": "杯杯計畫",
+  "short_name": "杯杯計畫",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fb923c",
+  "theme_color": "#fb923c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
